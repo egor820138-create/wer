@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Поймай монстра</title>
+  <style>
+    canvas { background: black; display: block; margin: auto; }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let player = { x: 50, y: 50, size: 20, color: "lime" };
+  let monster = { x: 300, y: 300, size: 20, color: "red" };
+  let score = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Игрок
+    ctx.fillStyle = player.color;
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // Монстр
+    ctx.fillStyle = monster.color;
+    ctx.fillRect(monster.x, monster.y, monster.size, monster.size);
+
+    // Очки
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Очки: " + score, 10, 20);
+  }
+
+  function moveMonster() {
+    monster.x = Math.random() * (canvas.width - monster.size);
+    monster.y = Math.random() * (canvas.height - monster.size);
+  }
+
+  function checkCollision() {
+    if (
+      player.x < monster.x + monster.size &&
+      player.x + player.size > monster.x &&
+      player.y < monster.y + monster.size &&
+      player.y + player.size > monster.y
+    ) {
+      score++;
+      moveMonster();
+    }
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const speed = 10;
+    if (e.key === "ArrowUp") player.y -= speed;
+    if (e.key === "ArrowDown") player.y += speed;
+    if (e.key === "ArrowLeft") player.x -= speed;
+    if (e.key === "ArrowRight") player.x += speed;
+    checkCollision();
+  });
+
+  function gameLoop() {
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+</script>
+</body>
+</html>
